@@ -1,7 +1,7 @@
 import pytest
 from marshmallow import ValidationError
 
-from api.validation.validators import size_not_exceeding, is_safe_path
+from api.validation.validators import size_not_exceeding, is_safe_path, is_valid_posix_username
 
 
 def test_size_not_exceeding():
@@ -53,3 +53,16 @@ def test_size_not_exceeding_failing():
     ])
 def test_is_safe_path(path: str, expected_result: bool):
     assert is_safe_path(path) == expected_result
+
+
+
+@pytest.mark.parametrize("user, expected", [
+    ("ec2-user", True),
+    ("ubuntu", True),
+    ("-s/usr/bin/python3", False),
+    ("--shell=/usr/bin/python3", False),
+    ("ec2-user;sleep 12;#", False),
+    ("", False),
+])
+def test_is_valid_posix_username(user, expected):
+    assert is_valid_posix_username(user) == expected

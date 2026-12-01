@@ -21,6 +21,17 @@ def is_alphanumeric_with_hyphen(arg: str):
     return bool(re.fullmatch(pattern, arg))
 
 
+def is_valid_posix_username(arg: str):
+    """
+    Validates that a value is a POSIX user name.
+
+    The value is passed to `runuser` as the user name, so it must not start with `-`,
+    otherwise `runuser` would read it as an option (e.g. `-s/usr/bin/python3`).
+    """
+    pattern = re.compile(r"^[a-z_][a-z0-9_-]*$")
+    return bool(re.fullmatch(pattern, arg))
+
+
 aws_region_validator = validate.OneOf(choices=PC_REGIONS)
 
 

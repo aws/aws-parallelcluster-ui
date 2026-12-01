@@ -41,12 +41,10 @@ def test_malicious_user_stays_a_single_argument(mock_ssm_send):
     ssm_command("us-east-1", "i-1234", malicious, "sacct")
 
     tokens = shlex.split(_sent_command(mock_ssm_send))
-    # Expected shell parse: ['runuser', '-l', <malicious literal>, '-c', 'sacct']
+    # Expected shell parse: ['runuser', '-l', '-c', 'sacct', '--', <malicious literal>]
     # If shlex.quote were missing, the shell would see extra tokens / commands
     # from the injected ';touch /tmp/pwned;' portion.
-    assert tokens[0:2] == ["runuser", "-l"]
-    assert tokens[2] == malicious
-    assert tokens[3:] == ["-c", "sacct"]
+    assert tokens == ["runuser", "-l", "-c", "sacct", "--", malicious]
 
 
 def test_malicious_run_command_stays_a_single_argument(mock_ssm_send):
@@ -55,4 +53,13 @@ def test_malicious_run_command_stays_a_single_argument(mock_ssm_send):
     ssm_command("us-east-1", "i-1234", "ec2-user", malicious)
 
     tokens = shlex.split(_sent_command(mock_ssm_send))
-    assert tokens == ["runuser", "-l", "ec2-user", "-c", malicious]
+    assert tokens == ["runuser", "-l", "-c", malicious, "--", "ec2-user"]
+
+
+@pytest.mark.parametrize("user", ["-s/usr/bin/python3", "--shell=/usr/bin/python3", "-u", "-"])
+def test_option_like_user_is_passed_after_end_of_options(mock_ssm_send, user):
+    """A user that looks like an option must come after `--`, so runuser reads it as a user name."""
+    ssm_command("us-east-1", "i-1234", user, "sacct")
+
+    tokens = shlex.split(_sent_command(mock_ssm_send))
+    assert tokens == ["runuser", "-l", "-c", "sacct", "--", user]
