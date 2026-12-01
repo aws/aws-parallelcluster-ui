@@ -28,7 +28,7 @@ def is_valid_posix_username(arg: str):
     The value is passed to `runuser` as the user name, so it must not start with `-`,
     otherwise `runuser` would read it as an option (e.g. `-s/usr/bin/python3`).
     """
-    pattern = re.compile(r"^[a-z_][a-z0-9_-]*$")
+    pattern = re.compile(r"^[A-Za-z_][A-Za-z0-9._-]*$")
     return bool(re.fullmatch(pattern, arg))
 
 

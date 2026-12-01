@@ -59,6 +59,8 @@ def test_is_safe_path(path: str, expected_result: bool):
 @pytest.mark.parametrize("user, expected", [
     ("ec2-user", True),
     ("ubuntu", True),
+    ("Ec2User", True),
+    ("first.last", True),
     ("-s/usr/bin/python3", False),
     ("--shell=/usr/bin/python3", False),
     ("ec2-user;sleep 12;#", False),
