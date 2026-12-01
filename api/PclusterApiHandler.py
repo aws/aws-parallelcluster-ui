@@ -281,7 +281,7 @@ def ssm_command(region, instance_id, user, run_command):
     else:
         ssm = boto3.client("ssm")
 
-    command = f"runuser -l {shlex.quote(user)} -c {shlex.quote(run_command)}"
+    command = f"runuser -l -c {shlex.quote(run_command)} -- {shlex.quote(user)}"
 
     ssm_resp = ssm.send_command(
         InstanceIds=[instance_id],
@@ -465,7 +465,7 @@ def get_dcv_session():
         ssm = boto3.client("ssm")
 
     inner_command = f"{dcv_command} {shlex.quote(session_directory)}"
-    command = f"runuser -l {shlex.quote(user)} -c {shlex.quote(inner_command)}"
+    command = f"runuser -l -c {shlex.quote(inner_command)} -- {shlex.quote(user)}"
 
     ssm_resp = ssm.send_command(
         InstanceIds=[instance_id],

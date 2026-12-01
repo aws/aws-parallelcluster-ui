@@ -84,3 +84,18 @@ def test_valid_decorator_failure(app, mock_csrf_needed, mock_disable_auth):
     with app.test_request_context('/manager/ec2_action', json={'username': 'not-an-email'}):
         with pytest.raises(ValidationError):
             func()
+
+
+@pytest.mark.parametrize("schema_name", ["Sacct", "QueueStatus", "ScontrolJob", "CancelJob", "GetDcvSession"])
+def test_schemas_reject_option_like_user(schema_name):
+    from api.validation import schemas
+
+    schema = getattr(schemas, schema_name)
+    errors = schema.validate({"user": "-s/usr/bin/python3"})
+    assert "user" in errors
+
+    errors = schema.validate({"user": "a" * 65})
+    assert "user" in errors
+
+    errors = schema.validate({"user": "ec2-user"})
+    assert "user" not in errors
