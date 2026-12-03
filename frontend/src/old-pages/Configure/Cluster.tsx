@@ -248,7 +248,7 @@ function initWizardState(
   const customAMIEnabled = getIn(config, ['Image', 'CustomAmi']) ? true : false
   const queueName = 'queue-1'
   setState(['app', 'wizard', 'customAMI', 'enabled'], customAMIEnabled)
-  setState([...configPath, 'HeadNode', 'InstanceType'], 't2.micro')
+  setState([...configPath, 'HeadNode', 'InstanceType'], 't3.small')
   setState([...configPath, 'Scheduling', 'Scheduler'], 'slurm')
   setState([...configPath, 'Region'], region)
   setState(
