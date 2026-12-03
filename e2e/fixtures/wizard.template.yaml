@@ -1,5 +1,5 @@
 HeadNode:
-  InstanceType: t2.micro
+  InstanceType: t3.small
   Networking:
     SubnetId: subnet-006e97a9837b1710d
   LocalStorage:

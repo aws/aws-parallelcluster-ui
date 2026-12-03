@@ -42,7 +42,7 @@ function loadTemplateLazy(config: any, callback?: () => void) {
     config = setIn(config, ['Scheduling', 'Scheduler'], 'slurm')
 
   if (!getIn(config, ['HeadNode', 'InstanceType']))
-    config = setIn(config, ['HeadNode', 'InstanceType'], 't2.micro')
+    config = setIn(config, ['HeadNode', 'InstanceType'], 't3.small')
 
   const subnetIndex = subnets.reduce((acc: any, subnet: any) => {
     acc[subnet.SubnetId] = subnet.VpcId
