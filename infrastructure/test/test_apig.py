@@ -55,3 +55,28 @@ def test_api_gateway_policy(template: Template, vpc_endpoint_id: str | None):
         assert not any(
             s.get("Effect") == "Deny" for s in statements
         ), "Public-mode policy must not contain any Deny statements"
+
+
+def test_api_gateway_deployment_depends_on_all_methods(template: Template):
+    """ApiGatewayDeployment must depend on every API Gateway method of the
+    RestApi. Otherwise CloudFormation can snapshot the deployment before a
+    method exists (e.g. ANY / on the root resource), and the stage answers
+    that path with 'Missing Authentication Token'."""
+    resources = template.template["Resources"]
+
+    deployment = resources["ApiGatewayDeployment"]
+    depends_on = deployment.get("DependsOn", [])
+    if isinstance(depends_on, str):
+        depends_on = [depends_on]
+
+    methods = [
+        name
+        for name, resource in resources.items()
+        if resource.get("Type") == "AWS::ApiGateway::Method"
+        and resource.get("Properties", {}).get("RestApiId")
+        == deployment["Properties"]["RestApiId"]
+    ]
+
+    assert "ApiGatewayRootMethod" in methods, "Expected a method on the root resource"
+    missing = sorted(set(methods) - set(depends_on))
+    assert not missing, f"ApiGatewayDeployment must depend on {missing}"
