@@ -167,9 +167,9 @@ function handleDryRun() {
     UpdateCluster(
       clusterName,
       clusterConfig,
-      version,
       dryRun,
       forceUpdate,
+      version,
       successHandler,
       errHandler,
     )
