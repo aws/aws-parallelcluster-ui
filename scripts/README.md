@@ -21,6 +21,13 @@ bash ./rollforward_awslambda_image.sh
 
 **NOTE:** The rollforward script should be used only if the rollback script is launched by mistake, the normal procedure to publish a new release after a rollback is by launching the `build_and_release_image.sh --tag YYYY.MM.REVISION` after fixing the code
 
+# Prerequisites for deploying PCUI
+- AWS CLI v2. `deploy.sh` uses `--cli-input-yaml`, which v1 does not support.
+- Docker, `jq`, Node.js and npm.
+- On ARM hosts (e.g. Graviton Cloud Desktop): x86_64 emulation for Docker (QEMU/binfmt), because the Lambda image is x86_64.
+- Run the scripts as your user, not with `sudo`. `sudo` changes `PATH` (possibly picking up AWS CLI v1) and drops your AWS credentials.
+- An S3 bucket in the target region for the templates.
+
 # How to deploy PCUI in personal account
 Create configurations files for your personal environment (una tantum):
 
@@ -67,3 +74,11 @@ Build and push the image:
 --ecr-endpoint $ECR_ENDPOINT \
 --tag YYYY.MM.NN
 ```
+
+# Troubleshooting deployments
+| Symptom | Cause | Fix |
+|---|---|---|
+| `pip3 install ... exit 255` during the image build | x86_64 image built on an ARM host without emulation | `docker run --privileged --rm tonistiigi/binfmt --install amd64`, then check with `docker run --rm --platform linux/amd64 --entrypoint uname public.ecr.aws/lambda/python:3.14-x86_64 -m` (expect `x86_64`) |
+| `permission denied` on the Docker socket | User not in the `docker` group | `sudo usermod -aG docker $USER && newgrp docker` |
+| `--cli-input-yaml` not found | AWS CLI v1 is used by the script | Check with `bash -c 'which aws; aws --version'`; install the v2 bundle for your architecture from `https://awscli.amazonaws.com/awscli-exe-linux-<x86_64\|aarch64>.zip` with `sudo ./aws/install --update` |
+| Cognito nested stack: `The location for an Amazon S3 bucket must start with https://` | `parallelcluster-ui.yaml` deployed directly with `InfrastructureBucket` empty | Use `deploy.sh`, or upload both templates to a bucket and set `InfrastructureBucket` to `https://<bucket>.s3.<region>.amazonaws.com` |
