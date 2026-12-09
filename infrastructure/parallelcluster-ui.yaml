@@ -532,7 +532,9 @@ Resources:
 
   ApiGatewayDeployment:
     Type: AWS::ApiGateway::Deployment
-    DependsOn: ApiGatewayMethod
+    DependsOn:
+      - ApiGatewayMethod
+      - ApiGatewayRootMethod
     Properties:
       RestApiId: !Ref ApiGatewayRestApi
 
