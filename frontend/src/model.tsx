@@ -769,7 +769,7 @@ function GetDcvSession(instanceId: any, user: any, callback?: Callback) {
   request('get', url)
     .then((response: any) => {
       if (response.status === 200) {
-        console.log(response.data)
+        // Do not log response.data: it contains the DCV session token
         callback && callback(response.data)
       }
     })
